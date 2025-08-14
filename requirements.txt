@@ -1,3 +1,4 @@
+
 fastapi
 uvicorn
 python-multipart
@@ -11,3 +12,8 @@ langchain
 langchain_core
 pdf2image
 langchain_openai
+langchain_groq
+flask
+pandas
+openpyxl
+requests

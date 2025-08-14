@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Processed Invoices</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: linear-gradient(120deg, #f3f4f6 0%, #e0e7ff 100%);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: #f6f8fa;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(59,130,246,0.10);
+            padding: 40px 48px 48px 48px;
+        }
+        h1 {
+            text-align: center;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #475569;
+            margin-bottom: 32px;
+        }
+        .invoice-card {
+            border: none;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            padding: 32px 32px 24px 32px;
+            box-shadow: 0 4px 24px rgba(59,130,246,0.12);
+            background: linear-gradient(120deg, #e0e7ff 0%, #f6f8fa 100%);
+            position: relative;
+        }
+        .invoice-card:before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 8px;
+            background: linear-gradient(90deg, #6366f1 0%, #38bdf8 100%);
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+        }
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .invoice-icon {
+            font-size: 32px;
+            color: #38bdf8;
+            margin-right: 12px;
+        }
+        .invoice-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+        }
+        .invoice-date {
+            color: #475569;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        h3 {
+            color:#6366f1; margin-bottom:10px; font-size:20px; font-weight:700;
+        }
+        .line-items-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+        }
+        th, td {
+            border: 1px solid #e0e7ff;
+            padding: 10px 8px;
+            text-align: left;
+        }
+        th {
+            background: #e0e7ff;
+            color: #2563eb;
+            font-weight: 700;
+        }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(90deg, #38bdf8 0%, #6366f1 100%);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            margin-right: 12px;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(59,130,246,0.10);
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: linear-gradient(90deg, #6366f1 0%, #38bdf8 100%);
+        }
+        .back-link {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #6366f1;
+            padding: 14px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            margin-top: 24px;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(59,130,246,0.10);
+            transition: background 0.2s;
+        }
+        .back-link:hover {
+            background: #38bdf8;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Processed Invoice</h1>
+        <div class="subtitle">Review the extracted invoice details and line items below.</div>
+        {% if invoices %}
+            {% for invoice in invoices %}
+                <div class="invoice-card">
+                    <div class="invoice-header">
+                        <div class="invoice-title"><span class="invoice-icon"><i class="fa-solid fa-file-invoice"></i></span>Invoice #: {{ invoice.invoice_number }}</div>
+                        <div class="invoice-date"><i class="fa-regular fa-calendar"></i> {{ invoice.get('invoice_date', 'N/A') }}</div>
+                    </div>
+                    <h3>Invoice Details</h3>
+                    <table>
+                        {% for key, value in invoice.items() %}
+                            {% if key != 'item_list' %}
+                            <tr>
+                                <th>{{ key.replace('_', ' ').title() }}</th>
+                                <td>{{ value }}</td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </table>
+                    <div class="line-items-title"><i class="fa-solid fa-list"></i> Line Items</div>
+                    {% set items = invoice.item_list if invoice.get('item_list') else [] %}
+                    {% if items %}
+                    <table>
+                        <tr>
+                            {% for key in items[0].keys() %}
+                                <th>{{ key.replace('_', ' ').title() }}</th>
+                            {% endfor %}
+                        </tr>
+                        {% for item in items %}
+                        <tr>
+                            {% for value in item.values() %}
+                                <td>{{ value }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </table>
+                    {% else %}
+                    <p>No line items found.</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <a class="btn" href="{{ url_for('download_xlsx') }}"><i class="fa-solid fa-download"></i> Download Consolidated XLSX</a>
+        {% else %}
+            <p>No invoices found.</p>
+        {% endif %}
+        <a class="back-link" href="{{ url_for('upload_file') }}"><i class="fa-solid fa-arrow-left"></i> Back to Upload</a>
+    </div>
+</body>
+</html>

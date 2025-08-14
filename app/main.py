@@ -8,7 +8,10 @@ from pathlib import Path
 from .services.invoice_processor import InvoiceProcessor
 from .services.gemini_invoice_extractor import GeminiInvoiceExtractor
 from dotenv import load_dotenv
-load_dotenv()
+
+# Load environment variables from the app/.env file
+load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
+
 import logging
 import traceback
 
@@ -18,7 +21,11 @@ logging.basicConfig(
     handlers=[logging.StreamHandler()]
 )
 
-os.environ['OPENAI_API_KEY'] = os.getenv('OPENAI_API_KEY')
+# Only set OPENAI_API_KEY if it exists in environment
+openai_key = os.getenv('OPENAI_API_KEY')
+if openai_key:
+    os.environ['OPENAI_API_KEY'] = openai_key
+
 llm = ChatGroq(model="gemma2-9b-it", groq_api_key=os.getenv('GROQ_API_KEY'))
 #llm = ChatGroq(model="llama-3.1-70b-versatile", groq_api_key=os.getenv('GROQ_API_KEY'))
 #llm = ChatOpenAI(model="gpt-4o-mini", openai_api_key=os.getenv('OPENAI_API_KEY'))
